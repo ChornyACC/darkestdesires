@@ -10,5 +10,8 @@
   "vanish":          {"name": "Vanish",          "target": "self",  "stress_heal": [2, 4]},
   "holy_light":      {"name": "Holy Light",      "target": "enemy", "dmg": [4, 8]},
   "mend":            {"name": "Mend",            "target": "ally",  "heal": [6, 10]},
-  "soothing_prayer": {"name": "Soothing Prayer", "target": "ally",  "stress_heal": [5, 9]}
+  "soothing_prayer": {"name": "Soothing Prayer", "target": "ally",  "stress_heal": [5, 9]},
+  "claw":            {"name": "Claw",            "target": "enemy", "dmg": [2, 5]},
+  "slam":            {"name": "Slam",            "target": "enemy", "dmg": [5, 9], "crit": 0.10},
+  "wail":            {"name": "Wail",            "target": "enemy", "dmg": [1, 2], "stress_target": 12}
 }

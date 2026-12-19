@@ -1,59 +1,97 @@
 extends Node3D
-## Milestone 0: a lit dungeon corridor you can walk through in first person.
-## Everything is built in code from primitives so no art is needed yet.
+## Game root: builds the dungeon, party, player and battle UI, and ties them together.
 
 const PlayerScript := preload("res://scripts/player.gd")
 
+const PARTY := [
+	{"class": "warden", "name": "Brenna"},
+	{"class": "ember_witch", "name": "Ysolde"},
+	{"class": "shade_blade", "name": "Vesper"},
+	{"class": "lantern_nun", "name": "Marisol"},
+]
+
+var classes: Dictionary
+var skills: Dictionary
+var enemy_defs: Dictionary
+var party: Array[Unit] = []
+var player: CharacterBody3D
+var dungeon: Dungeon
+var ui: BattleUI
+var in_battle := false
+var finished := false
+var fighting_node: Node3D
+
 func _ready() -> void:
+	classes = Combat.load_json("res://data/classes.json")
+	skills = Combat.load_json("res://data/skills.json")
+	enemy_defs = Combat.load_json("res://data/enemies.json")
+	for m in PARTY:
+		party.append(Unit.from_class(m["class"], classes, m["name"]))
+
 	var env := WorldEnvironment.new()
 	var e := Environment.new()
 	e.background_mode = Environment.BG_COLOR
 	e.background_color = Color(0.02, 0.02, 0.03)
 	e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	e.ambient_light_color = Color(0.15, 0.12, 0.2)
+	e.ambient_light_color = Color(0.18, 0.14, 0.2)
 	e.fog_enabled = true
 	e.fog_light_color = Color(0.05, 0.04, 0.07)
 	e.fog_density = 0.06
 	env.environment = e
 	add_child(env)
 
-	_build_corridor(Vector3.ZERO, 40.0, 4.0, 4.0)
+	dungeon = Dungeon.new()
+	add_child(dungeon)
+	dungeon.generate(randi(), enemy_defs)
 
-	var player := CharacterBody3D.new()
+	player = CharacterBody3D.new()
 	player.set_script(PlayerScript)
 	player.position = Vector3(0, 1.0, 0)
 	add_child(player)
 
-	for z in range(-5, -40, -8):
-		var torch := OmniLight3D.new()
-		torch.light_color = Color(1.0, 0.6, 0.3)
-		torch.omni_range = 8.0
-		torch.position = Vector3(1.6, 2.5, z)
-		add_child(torch)
+	ui = BattleUI.new()
+	add_child(ui)
+	ui.battle_finished.connect(_on_battle_finished)
+	ui.restart_requested.connect(func(): get_tree().reload_current_scene())
+	ui.update_hud(party)
 
-func _build_corridor(origin: Vector3, length: float, width: float, height: float) -> void:
-	var stone := StandardMaterial3D.new()
-	stone.albedo_color = Color(0.25, 0.23, 0.26)
-	stone.roughness = 0.95
-	_box(origin + Vector3(0, -0.5, -length / 2), Vector3(width, 1, length), stone)          # floor
-	_box(origin + Vector3(0, height + 0.5, -length / 2), Vector3(width, 1, length), stone)  # ceiling
-	_box(origin + Vector3(-width / 2 - 0.5, height / 2, -length / 2), Vector3(1, height, length), stone)
-	_box(origin + Vector3(width / 2 + 0.5, height / 2, -length / 2), Vector3(1, height, length), stone)
-	_box(origin + Vector3(0, height / 2, -length - 0.5), Vector3(width, height, 1), stone)
-	_box(origin + Vector3(0, height / 2, 3.5), Vector3(width, height, 1), stone)
+func _physics_process(delta: float) -> void:
+	if in_battle or finished:
+		return
+	dungeon.update(player.position, delta)
+	var foe := dungeon.enemy_near(player.position)
+	if foe != null:
+		_start_battle(foe)
+	elif dungeon.near_exit(player.position):
+		_end_run("You escaped the Hollow, battered but alive.")
 
-func _box(pos: Vector3, size: Vector3, mat: Material) -> void:
-	var body := StaticBody3D.new()
-	body.position = pos
-	var mesh := MeshInstance3D.new()
-	var bm := BoxMesh.new()
-	bm.size = size
-	bm.material = mat
-	mesh.mesh = bm
-	var col := CollisionShape3D.new()
-	var shape := BoxShape3D.new()
-	shape.size = size
-	col.shape = shape
-	body.add_child(mesh)
-	body.add_child(col)
-	add_child(body)
+func _start_battle(node: Node3D) -> void:
+	in_battle = true
+	fighting_node = node
+	player.active = false
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	var base_id: String = dungeon.enemy_ids[node]
+	var foes: Array[Unit] = []
+	for i in randi_range(1, 3):
+		var id: String = base_id
+		if i > 0 and randf() < 0.4:
+			id = enemy_defs.keys()[randi() % enemy_defs.size()]
+		var d: Dictionary = enemy_defs[id]
+		foes.append(Unit.enemy(d["name"], int(d["hp"]), int(d["speed"]), float(d["dodge"]), d["skills"]))
+	ui.start_battle(party, foes, skills)
+
+func _on_battle_finished(result: String) -> void:
+	if result == "victory":
+		dungeon.remove_enemy(fighting_node)
+		in_battle = false
+		player.active = true
+		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+		ui.update_hud(party)
+	else:
+		finished = true
+
+func _end_run(text: String) -> void:
+	finished = true
+	player.active = false
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	ui.show_message(text)

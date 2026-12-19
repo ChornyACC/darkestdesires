@@ -29,8 +29,9 @@ static func from_class(class_id: String, classes: Dictionary, display_name: Stri
 	u.skills = c["skills"].duplicate()
 	return u
 
-static func enemy(n: String, hp_: int, spd: int, dodge_: float = 0.05) -> Unit:
+static func enemy(n: String, hp_: int, spd: int, dodge_: float = 0.05, skills_: Array = []) -> Unit:
 	var u := Unit.new()
+	u.skills = skills_.duplicate()
 	u.name = n
 	u.is_player = false
 	u.max_hp = hp_

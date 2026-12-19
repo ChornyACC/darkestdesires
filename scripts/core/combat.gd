@@ -22,8 +22,19 @@ func turn_order() -> Array[Unit]:
 	for u in party + enemies:
 		if u.is_alive():
 			all.append(u)
-	all.sort_custom(func(a: Unit, b: Unit): return a.speed + rng.randi_range(0, 3) > b.speed + rng.randi_range(0, 3))
+	var init := {}
+	for u in all:
+		init[u] = u.speed + rng.randi_range(0, 3)
+	all.sort_custom(func(a: Unit, b: Unit): return init[a] > init[b])
 	return all
+
+## Afflicted units sometimes lose their turn.
+func affliction_skips(u: Unit) -> bool:
+	var chance := 0.0
+	match u.affliction:
+		"hopeless": chance = 0.3
+		"fearful": chance = 0.2
+	return rng.randf() < chance
 
 func outcome() -> String:
 	if party.all(func(u): return not u.is_alive()):
@@ -57,6 +68,9 @@ func _attack(user: Unit, s: Dictionary, target: Unit) -> void:
 	log_line.emit("%s hits %s for %d%s." % [user.name, target.name, dmg, " (CRIT)" if crit else ""])
 	if crit and target.is_player:
 		_stress(target, 10)
+	var st: int = int(s.get("stress_target", 0))
+	if st > 0 and target.is_player and target.is_alive():
+		_stress(target, st)
 	if not target.is_alive() and not target.is_player:
 		for ally in party:
 			if ally.is_alive():

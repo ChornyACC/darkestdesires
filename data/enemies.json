@@ -1,0 +1,5 @@
+{
+  "crypt_rat":     {"name": "Crypt Rat",     "hp": 12, "speed": 6, "dodge": 0.10, "skills": ["claw"],         "color": [0.45, 0.25, 0.20], "scale": 0.6},
+  "wailing_shade": {"name": "Wailing Shade", "hp": 18, "speed": 5, "dodge": 0.20, "skills": ["claw", "wail"], "color": [0.35, 0.45, 0.90], "scale": 1.0},
+  "bone_brute":    {"name": "Bone Brute",    "hp": 30, "speed": 3, "dodge": 0.00, "skills": ["slam"],         "color": [0.80, 0.78, 0.70], "scale": 1.25}
+}
