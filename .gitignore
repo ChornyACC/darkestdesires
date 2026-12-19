@@ -1,4 +1,7 @@
 .godot/
+github-pat*
+*.pat
+git-credentials
 *.import
 export_presets.cfg
 *.blend1
