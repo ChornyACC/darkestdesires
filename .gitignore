@@ -1,4 +1,5 @@
 .godot/
+.secrets/
 github-pat*
 *.pat
 git-credentials
