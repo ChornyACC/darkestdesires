@@ -1,32 +1,32 @@
 extends Node3D
-## Game root: builds the dungeon, party, player and battle UI, and ties them together.
+## Game root: class select, then builds the dungeon, party, player and battle UI.
 
 const PlayerScript := preload("res://scripts/player.gd")
 
-const PARTY := [
-	{"class": "warden", "name": "Brenna"},
-	{"class": "ember_witch", "name": "Ysolde"},
-	{"class": "shade_blade", "name": "Vesper"},
-	{"class": "lantern_nun", "name": "Marisol"},
-]
+const COMPANION_NAMES := {
+	"warden": "Brenna",
+	"ember_witch": "Ysolde",
+	"shade_blade": "Vesper",
+	"lantern_nun": "Marisol",
+}
 
 var classes: Dictionary
 var skills: Dictionary
 var enemy_defs: Dictionary
 var party: Array[Unit] = []
 var player: CharacterBody3D
+var followers: Followers
 var dungeon: Dungeon
 var ui: BattleUI
 var in_battle := false
 var finished := false
+var started := false
 var fighting_node: Node3D
 
 func _ready() -> void:
 	classes = Combat.load_json("res://data/classes.json")
 	skills = Combat.load_json("res://data/skills.json")
 	enemy_defs = Combat.load_json("res://data/enemies.json")
-	for m in PARTY:
-		party.append(Unit.from_class(m["class"], classes, m["name"]))
 
 	var env := WorldEnvironment.new()
 	var e := Environment.new()
@@ -40,6 +40,27 @@ func _ready() -> void:
 	env.environment = e
 	add_child(env)
 
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	var select := ClassSelect.new()
+	add_child(select)
+	select.build(classes, skills)
+	select.chosen.connect(_begin_run)
+
+func _figure_for(class_id: String) -> Node3D:
+	var c: Dictionary = classes[class_id]
+	var col: Array = c["color"]
+	var hair: Array = c["hair"]
+	return PartyFigure.make(Color(col[0], col[1], col[2]), Color(hair[0], hair[1], hair[2]))
+
+func _begin_run(class_id: String, hero_name: String) -> void:
+	party.clear()
+	party.append(Unit.from_class(class_id, classes, hero_name))
+	var figures: Array[Node3D] = []
+	for id in classes:
+		if id != class_id:
+			party.append(Unit.from_class(id, classes, COMPANION_NAMES[id]))
+			figures.append(_figure_for(id))
+
 	dungeon = Dungeon.new()
 	add_child(dungeon)
 	dungeon.generate(randi(), enemy_defs)
@@ -48,15 +69,24 @@ func _ready() -> void:
 	player.set_script(PlayerScript)
 	player.position = Vector3(0, 1.0, 0)
 	add_child(player)
+	player.set_figure(_figure_for(class_id))
+
+	followers = Followers.new()
+	add_child(followers)
+	followers.setup(player.position, figures)
 
 	ui = BattleUI.new()
 	add_child(ui)
 	ui.battle_finished.connect(_on_battle_finished)
 	ui.restart_requested.connect(func(): get_tree().reload_current_scene())
 	ui.update_hud(party)
+	started = true
 
 func _physics_process(delta: float) -> void:
-	if in_battle or finished:
+	if not started or finished:
+		return
+	followers.follow(player.position, delta)
+	if in_battle:
 		return
 	dungeon.update(player.position, delta)
 	var foe := dungeon.enemy_near(player.position)

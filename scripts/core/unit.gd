@@ -7,6 +7,7 @@ const STRESS_AFFLICT := 100
 const STRESS_COLLAPSE := 200
 
 var name: String
+var class_id: String = ""
 var is_player: bool
 var max_hp: int
 var hp: int
@@ -22,6 +23,7 @@ static func from_class(class_id: String, classes: Dictionary, display_name: Stri
 	var u := Unit.new()
 	u.name = display_name if display_name != "" else c["name"]
 	u.is_player = true
+	u.class_id = class_id
 	u.max_hp = c["max_hp"]
 	u.hp = u.max_hp
 	u.speed = c["speed"]

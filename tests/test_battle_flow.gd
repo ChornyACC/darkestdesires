@@ -5,6 +5,8 @@ func _init() -> void:
 	var main: Node = load("res://scenes/main.tscn").instantiate()
 	root.add_child(main)
 	await create_timer(0.3).timeout
+	main._begin_run("lantern_nun", "Tester")
+	await create_timer(0.3).timeout
 	main._start_battle(main.dungeon.enemy_nodes[0])
 	var ui: BattleUI = main.ui
 	var guard := 0

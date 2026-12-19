@@ -1,18 +1,26 @@
 {
   "warden": {
     "name": "Warden", "max_hp": 40, "speed": 4, "dodge": 0.10,
+    "desc": "Sturdy front-liner. Bashes foes and keeps the team's nerves steady.",
+    "color": [0.35, 0.45, 0.60], "hair": [0.30, 0.20, 0.10],
     "skills": ["shield_bash", "rally", "guard_stance"]
   },
   "ember_witch": {
     "name": "Ember Witch", "max_hp": 24, "speed": 6, "dodge": 0.15,
+    "desc": "Fragile caster. Burns whole groups and hexes away stress.",
+    "color": [0.70, 0.20, 0.15], "hair": [0.90, 0.40, 0.10],
     "skills": ["cinder_bolt", "scorch_all", "calming_hex"]
   },
   "shade_blade": {
     "name": "Shade Blade", "max_hp": 28, "speed": 9, "dodge": 0.30,
+    "desc": "Fast, evasive assassin with huge single-target damage.",
+    "color": [0.25, 0.20, 0.30], "hair": [0.08, 0.08, 0.10],
     "skills": ["backstab", "knife_flurry", "vanish"]
   },
   "lantern_nun": {
     "name": "Lantern Nun", "max_hp": 26, "speed": 5, "dodge": 0.10,
+    "desc": "Healer. Mends wounds and soothes frayed minds.",
+    "color": [0.90, 0.88, 0.80], "hair": [0.90, 0.80, 0.50],
     "skills": ["holy_light", "mend", "soothing_prayer"]
   }
 }
