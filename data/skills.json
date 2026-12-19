@@ -1,0 +1,14 @@
+{
+  "shield_bash":     {"name": "Shield Bash",     "target": "enemy", "dmg": [4, 7],  "stress_self": 0, "stress_target": 0},
+  "rally":           {"name": "Rally",           "target": "ally",  "heal": [0, 0], "stress_heal": [4, 8]},
+  "guard_stance":    {"name": "Guard Stance",    "target": "self",  "heal": [3, 5]},
+  "cinder_bolt":     {"name": "Cinder Bolt",     "target": "enemy", "dmg": [6, 10], "crit": 0.10},
+  "scorch_all":      {"name": "Scorch",          "target": "all_enemies", "dmg": [2, 4]},
+  "calming_hex":     {"name": "Calming Hex",     "target": "ally",  "stress_heal": [6, 10]},
+  "backstab":        {"name": "Backstab",        "target": "enemy", "dmg": [7, 12], "crit": 0.25},
+  "knife_flurry":    {"name": "Knife Flurry",    "target": "enemy", "dmg": [3, 6],  "crit": 0.15},
+  "vanish":          {"name": "Vanish",          "target": "self",  "stress_heal": [2, 4]},
+  "holy_light":      {"name": "Holy Light",      "target": "enemy", "dmg": [4, 8]},
+  "mend":            {"name": "Mend",            "target": "ally",  "heal": [6, 10]},
+  "soothing_prayer": {"name": "Soothing Prayer", "target": "ally",  "stress_heal": [5, 9]}
+}

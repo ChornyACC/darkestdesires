@@ -1,0 +1,18 @@
+{
+  "warden": {
+    "name": "Warden", "max_hp": 40, "speed": 4, "dodge": 0.10,
+    "skills": ["shield_bash", "rally", "guard_stance"]
+  },
+  "ember_witch": {
+    "name": "Ember Witch", "max_hp": 24, "speed": 6, "dodge": 0.15,
+    "skills": ["cinder_bolt", "scorch_all", "calming_hex"]
+  },
+  "shade_blade": {
+    "name": "Shade Blade", "max_hp": 28, "speed": 9, "dodge": 0.30,
+    "skills": ["backstab", "knife_flurry", "vanish"]
+  },
+  "lantern_nun": {
+    "name": "Lantern Nun", "max_hp": 26, "speed": 5, "dodge": 0.10,
+    "skills": ["holy_light", "mend", "soothing_prayer"]
+  }
+}
